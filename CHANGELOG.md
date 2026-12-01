@@ -11,6 +11,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 
 ### ✨ Added
 - Attributes getters for genres and tags.
+- Option for images domains that require no authorization.
 
 ## [2.8.1] - 2026-11-27
 

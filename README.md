@@ -28,6 +28,11 @@ ___
 Save in title data only cover image with best resolution. Also enable only best cover image saving in `covers` extension.
 ___
 ```JSON
+"not_authorize_images_domains": []
+```
+Before request slides from this domains list authorization will be temporary disabled. Can fixes some issues with access to free content.
+___
+```JSON
 "exmanga": {
     "email": "",
     "password": "",

@@ -179,7 +179,27 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 			Sequence[str]: Source genres.
 		"""
 
-		return self.__get_source_attributes("genres")
+		return self._get_source_attributes("genres")
+
+	def _get_source_attributes(self, query: Literal["categories", "genres"]) -> tuple[str, ...]:
+		"""
+		Get source attributes.
+
+		Args:
+			query (Literal["categories", "genres"]): Attributes query.
+
+		Returns:
+			tuple[str, ...]: Attributes.
+		"""
+
+		response: AttributesResponseModel = self.fetcher.get(
+			url = f"https://{self.manifest.domain}/api/forms/titles/",
+			params = {"get": query},
+			model = AttributesResponseModel,
+			error_message = f"Unable to request {query}.",
+		)
+
+		return tuple(item.name for item in response.content.items)
 
 	@override
 	def _get_tags(self) -> "Sequence[str]":
@@ -190,7 +210,7 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 			Sequence[str]: Source tags.
 		"""
 
-		return self.__get_source_attributes("categories")
+		return self._get_source_attributes("categories")
 
 	@override
 	def _is_title_exists(self, slug: str) -> bool | None:
@@ -227,13 +247,6 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 		self._bookmarks: Bookmarks = Bookmarks(self)
 		self._fetcher: Fetcher = Fetcher(self)
 
-		# Доступ к этим доменам, вероятно, возможен только с территории стран СНГ.
-		# Также эти домены не требуют авторизации.
-		# TODO: Move into config.
-		self._russian_domains: tuple[str, ...] = (
-			"img3.reimg2.org",
-		)
-
 	@override
 	def _temp_image(self, url: str, force_mode: bool = False) -> "ImageDownloadingResult":
 		"""
@@ -247,7 +260,7 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 			ImageDownloadingResult: Image downloading result.
 		"""
 
-		if urlparse(url).netloc in self._russian_domains:
+		if urlparse(url).netloc in self.settings.custom.not_authorize_images_domains:
 			self.images_downloader.requestor.config.headers.authorization.disable()
 
 		try:
@@ -255,23 +268,3 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 
 		finally:
 			self.images_downloader.requestor.config.headers.authorization.enable()
-
-	def __get_source_attributes(self, query: Literal["categories", "genres"]) -> tuple[str, ...]:
-		"""
-		Get source attributes.
-
-		Args:
-			query (Literal["categories", "genres"]): Attributes query.
-
-		Returns:
-			tuple[str, ...]: Attributes.
-		"""
-
-		response: AttributesResponseModel = self.fetcher.get(
-			url = f"https://{self.manifest.domain}/api/forms/titles/",
-			params = {"get": query},
-			model = AttributesResponseModel,
-			error_message = f"Unable to request {query}.",
-		)
-
-		return tuple(item.name for item in response.content.items)

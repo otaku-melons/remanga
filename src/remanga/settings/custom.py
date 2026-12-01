@@ -17,4 +17,5 @@ class CustomSettingsModel(BaseModel):
 	token: str | None
 	add_free_publication_date: bool
 	only_best_cover: bool
+	not_authorize_images_domains: tuple[str, ...]
 	exmanga: ExMangaModel = ExMangaModel()

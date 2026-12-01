@@ -11,6 +11,9 @@
 		"token": "",
 		"add_free_publication_date": false,
 		"only_best_cover": false,
+		"not_authorize_images_domains": [
+			"img3.reimg2.org"
+		],
 		"exmanga": {
 			"email": "",
 			"password": "",
