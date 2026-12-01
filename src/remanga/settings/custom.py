@@ -15,7 +15,7 @@ class CustomSettingsModel(BaseModel):
 	"""Custom parser settings model."""
 
 	token: str | None
-	add_free_publication_date: bool
-	only_best_cover: bool
-	not_authorize_images_domains: tuple[str, ...]
+	add_free_publication_date: bool = False
+	only_best_cover: bool = False
+	not_authorize_images_domains: tuple[str, ...] = ()
 	exmanga: ExMangaModel = ExMangaModel()
