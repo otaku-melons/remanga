@@ -192,6 +192,9 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 			tuple[str, ...]: Attributes.
 		"""
 
+		if not self.settings.custom.token:
+			self.portals.printer.warning(f"Hidden {query} available only after authorization.")
+
 		response: AttributesResponseModel = self.fetcher.get(
 			url = f"https://{self.manifest.domain}/api/forms/titles/",
 			params = {"get": query},
