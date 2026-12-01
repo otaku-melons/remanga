@@ -1,14 +1,16 @@
 import math
 from collections.abc import Sequence
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, Literal, override
 from urllib.parse import urlparse
 
 from dublib.web_requestor.config.authorization import Bearer
 
 from melon.core.base.parser.enums import ContentType
 from melon.core.base.source_operator import BaseSourceOperator
+from melon.sdk.fetcher import Fetcher
 
+from .models.attributes import AttributesResponseModel
 from .modules.bookmarks import Bookmarks
 from .settings.custom import CustomSettingsModel
 
@@ -19,6 +21,18 @@ if TYPE_CHECKING:
 
 class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 	"""Source operator."""
+
+	@property
+	def bookmarks(self) -> Bookmarks:
+		"""Bookmarks operator."""
+
+		return self._bookmarks
+
+	@property
+	def fetcher(self) -> Fetcher:
+		"""REST fetcher."""
+
+		return self._fetcher
 
 	@override
 	def _authorize(self):
@@ -157,6 +171,28 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 		return ContentType.Manga
 
 	@override
+	def _get_genres(self) -> "Sequence[str]":
+		"""
+		Get source genres.
+
+		Returns:
+			Sequence[str]: Source genres.
+		"""
+
+		return self.__get_source_attributes("genres")
+
+	@override
+	def _get_tags(self) -> "Sequence[str]":
+		"""
+		Get source tags.
+
+		Returns:
+			Sequence[str]: Source tags.
+		"""
+
+		return self.__get_source_attributes("categories")
+
+	@override
 	def _is_title_exists(self, slug: str) -> bool | None:
 		"""
 		Check is title exists.
@@ -188,11 +224,13 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 	def _post_init(self):
 		"""Execute after instance initialization."""
 
-		self.__bookmarks: Bookmarks = Bookmarks(self)
+		self._bookmarks: Bookmarks = Bookmarks(self)
+		self._fetcher: Fetcher = Fetcher(self)
 
 		# Доступ к этим доменам, вероятно, возможен только с территории стран СНГ.
 		# Также эти домены не требуют авторизации.
-		self.__russian_domains: tuple[str, ...] = (
+		# TODO: Move into config.
+		self._russian_domains: tuple[str, ...] = (
 			"img3.reimg2.org",
 		)
 
@@ -209,7 +247,7 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 			ImageDownloadingResult: Image downloading result.
 		"""
 
-		if urlparse(url).netloc in self.__russian_domains:
+		if urlparse(url).netloc in self._russian_domains:
 			self.images_downloader.requestor.config.headers.authorization.disable()
 
 		try:
@@ -218,8 +256,22 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 		finally:
 			self.images_downloader.requestor.config.headers.authorization.enable()
 
-	@property
-	def bookmarks(self) -> Bookmarks:
-		"""Bookmarks operator."""
+	def __get_source_attributes(self, query: Literal["categories", "genres"]) -> tuple[str, ...]:
+		"""
+		Get source attributes.
 
-		return self.__bookmarks
+		Args:
+			query (Literal["categories", "genres"]): Attributes query.
+
+		Returns:
+			tuple[str, ...]: Attributes.
+		"""
+
+		response: AttributesResponseModel = self.fetcher.get(
+			url = f"https://{self.manifest.domain}/api/forms/titles/",
+			params = {"get": query},
+			model = AttributesResponseModel,
+			error_message = f"Unable to request {query}.",
+		)
+
+		return tuple(item.name for item in response.content.items)
