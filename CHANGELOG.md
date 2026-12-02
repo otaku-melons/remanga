@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 For visual categorization of changes emojis are used in accordance with [gitmoji](https://gitmoji.dev).
 
-## [2.9.0]
+## [2.9.0] - 2026-12-01
 
 ### ✨ Added
 - Attributes getters for genres and tags.

@@ -12,8 +12,8 @@ class AttributesModel(BaseModel):
 	"""Attributes model."""
 
 	items: tuple[AttributeModel, ...] = Field(
-        validation_alias = AliasChoices("categories", "genres"),
-    )
+		validation_alias = AliasChoices("categories", "genres"),
+	)
 
 class AttributesResponseModel(BaseModel):
 	"""Attributes content model."""
