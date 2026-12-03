@@ -45,18 +45,8 @@ class ExManga(BaseModule):
 		:rtype: ImageDownloadingResult
 		"""
 
-		ImagesDirectory = self.source_operator.settings.directories.images
-
-		TitleImagesDirectory = ImagesDirectory / title.used_filename
-		TitleImagesDirectory.mkdir(exist_ok = True)
-
-		SlidesDirectory = TitleImagesDirectory / "slides"
-		SlidesDirectory.mkdir(exist_ok = True)
-
-		ChapterSlidesDirectory = SlidesDirectory / str(chapter_id)
-		ChapterSlidesDirectory.mkdir(exist_ok = True)
-
 		Future: ImageDownloadingFuture | None = None
+
 		if self.system_objects.options.DEBUG:
 			Future = self.portals.printer.templates.images.start_downloading(slide.filename, ImageType.Slide)
 
@@ -65,6 +55,7 @@ class ExManga(BaseModule):
 		Result = self.__images_downloader.download_image_from_data(
 			data = slide,
 			title = title,
+			subdir = f"slides/{chapter_id}",
 			force_mode = force_mode,
 		)
 
