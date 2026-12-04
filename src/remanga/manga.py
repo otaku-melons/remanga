@@ -4,6 +4,7 @@ from melon.core.base.formats.base_format.branch import Branch
 from melon.core.base.formats.manga.chapter import Chapter
 from melon.core.base.formats.manga.enums import Type
 from melon.core.base.parser.presets import BaseMangaParser
+from melon.core.base.parser.structs import OK, AmendResult
 from melon.core.base.structs.image import ImageData, ImageType
 
 from .modules.core import ParserCore
@@ -30,7 +31,7 @@ class Parser(BaseMangaParser["SourceOperator", "CustomSettingsModel"]):
 		return self.__exmanga
 
 	@override
-	def _amend(self, branch: Branch, chapter: Chapter) -> str | None:
+	def _amend(self, branch: Branch, chapter: Chapter) -> AmendResult | None:
 		"""
 		Amend chapter content.
 
@@ -39,21 +40,21 @@ class Parser(BaseMangaParser["SourceOperator", "CustomSettingsModel"]):
 			chapter (Any): Chapter
 
 		Returns:
-			str | None: Optional additional message about amending result.
+			AmendResult | None: Amend result or `None` if success (result will be automatically created based on chapter content).
 		"""
 
 		slides: tuple[ImageData, ...] = self.__get_slides(chapter)
-		message: str | None = None
+		result: AmendResult | None = None
 
 		if slides:
 			first_slide_link: str = slides[0].link
 
 			if self.exmanga and self.exmanga.domain in first_slide_link:
-				message = "Received from ExManga."
+				result = OK("Received from ExManga.")
 
 			chapter.set_slides(slides)
 
-		return message
+		return result
 
 	@override
 	def _parse(self):
@@ -96,7 +97,6 @@ class Parser(BaseMangaParser["SourceOperator", "CustomSettingsModel"]):
 			if slides:
 				return tuple(slides)
 
-			self.portals.chapter_skipped(chapter)
 			return ()
 
 		for slide_data in slides_data:
