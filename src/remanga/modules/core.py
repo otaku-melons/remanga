@@ -21,7 +21,6 @@ if TYPE_CHECKING:
 	from melon.core.system_objects.printer import Portals
 
 	from .. import CustomSettingsModel, SourceOperator
-	from .bookmarks import Bookmarks
 
 class ParserCore:
 	"""Content type independent parser core."""
@@ -219,11 +218,12 @@ class ParserCore:
 			if status_value == LICENSED_STATUS:
 				self.data.set_is_licensed(True)
 
-	def request_title_data(self) -> "WebResponse":
+	def request_title_data(self, try_update_slug: bool = True) -> "WebResponse":
 		"""
 		Request title data.
 
-		If `Slugger` extension enabled also try to update slug if received HTTP error code 404.
+		Args:
+			try_update_slug (bool): Condition: try update slug by search in catalog.
 
 		Returns:
 			WebResponse: Response.
@@ -231,16 +231,12 @@ class ParserCore:
 
 		response = self.requestor.get(f"https://{self.manifest.domain}/api/v2/titles/{self.data.slug}/")
 
-		if response.ok or not self.source_operator.system_objects.options.USE_CACHE:
+		if response.ok or not try_update_slug:
 			return response
 
-		if title_id := self.source_operator.shared_data.journal.get_id_by_slug(self.data.slug):
-			slug: str | None = self.bookmarks.get_title_slug_by_id(title_id)
-
-			if slug:
-				self.data.set_slug(slug)
-				self.portals.printer.emit(f"New slug: [b]{slug}[/b].")
-				response = self.requestor.get(f"https://{self.manifest.domain}/api/v2/titles/{self.data.slug}/")
+		if self.source_operator.try_update_title_slug(self.title) is True:
+			self.portals.printer.emit(f"New slug: [b]{self.data.slug}[/b].")
+			return self.request_title_data(try_update_slug = False)
 
 		return response
 
@@ -282,12 +278,6 @@ class ParserCore:
 		self.get_branches(data)
 
 		return data
-
-	@property
-	def bookmarks(self) -> "Bookmarks":
-		"""Bookmarks operator."""
-
-		return self.source_operator.bookmarks
 
 	@property
 	def data(self) -> "BaseTitleData":

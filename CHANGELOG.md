@@ -11,6 +11,13 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 
 ### ✨ Added
 - Amending signals.
+- Catalog operator.
+
+### 🎨 Changed
+- Again using search in catalog to update slugs.
+
+### 🔥 Removed
+- Bookmarks module (can be a reason of account ban).
 
 ### 🐛 Fixed
 - ExManga module subdirectory creation.

@@ -1,9 +1,0 @@
-from enum import Enum
-
-class BookmarkCreatioinResult(Enum):
-	"""Bookmark creation result."""
-
-	OK = None
-	DENY = "Нельзя добавлять тайтлы в чужие закладки"
-	TITLE_ALREADY_IN_GROUP = "Тайтл уже в этом списке"
-	TITLE_NOT_FOUND = "Тайтл не найден"

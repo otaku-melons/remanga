@@ -11,10 +11,12 @@ from melon.core.base.source_operator import BaseSourceOperator
 from melon.sdk.fetcher import Fetcher
 
 from .models.attributes import AttributesResponseModel
-from .modules.bookmarks import Bookmarks
+from .modules.catalog import Catalog
 from .settings.custom import CustomSettingsModel
 
 if TYPE_CHECKING:
+	from melon.core.base.formats.base_format.controller import BaseTitleController
+	from melon.core.base.formats.base_format.data import BaseTitleData
 	from melon.core.base.parser.components.images_downloader import (
 		ImageDownloadingResult,
 	)
@@ -23,16 +25,44 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 	"""Source operator."""
 
 	@property
-	def bookmarks(self) -> Bookmarks:
-		"""Bookmarks operator."""
+	def catalog(self) -> Catalog:
+		"""Titles catalog."""
 
-		return self._bookmarks
+		return self._catalog
 
 	@property
 	def fetcher(self) -> Fetcher:
 		"""REST fetcher."""
 
 		return self._fetcher
+
+	def try_update_title_slug(self, title: "BaseTitleController[BaseTitleData]") -> bool | None:
+		"""
+		Try update title slug by search in catalog.
+
+		Args:
+			title (BaseTitleController[BaseTitleData]): Title controller.
+
+		Returns:
+			bool | None: `True` if slug updated, `None` if unable.
+		"""
+
+		if not title.load(title.data.slug):
+			self.portals.printer.debug("Unable load title descriptive file by slug.")
+			return
+
+		if not title.data.id or not title.data.localized_name:
+			self.portals.printer.debug("Unable update title slug: no localized name or ID undefined.")
+			return
+
+		results = self.catalog.search(title.data.localized_name)
+
+		for result in results:
+			if result.id == title.data.id:
+				title.data.set_slug(result.dir)
+				return True
+
+		return False
 
 	@override
 	def _authorize(self):
@@ -227,27 +257,20 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 			bool | None: Title existing status or `None` if unable check.
 		"""
 
-		Response = self.requestor.get(f"https://{self.manifest.domain}/api/v2/titles/{slug}/")
+		response = self.requestor.get(f"https://{self.manifest.domain}/api/v2/titles/{slug}/")
 
-		if Response.ok:
+		if response.ok:
 			return True
 
-		if Response.status_code == 404:
-			title_id: int | None = self.shared_data.journal.get_id_by_slug(slug)
+		# TODO: Slug can be changed, so check will be failed.
 
-			if not title_id:
-				return False
-
-			return self.bookmarks.is_title_exists_by_id(title_id)
-
-		else:
-			self.portals.request_error(Response, "Failed to check title existing.")
+		return False
 
 	@override
 	def _post_init(self):
 		"""Execute after instance initialization."""
 
-		self._bookmarks: Bookmarks = Bookmarks(self)
+		self._catalog: Catalog = Catalog(self)
 		self._fetcher: Fetcher = Fetcher(self)
 
 	@override
