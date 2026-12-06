@@ -21,6 +21,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 
 ### 🐛 Fixed
 - ExManga module subdirectory creation.
+- Delay doesn't works for ExManga requests.
 
 ## [2.9.0] - 2026-12-01
 

@@ -235,6 +235,7 @@ class ExManga(BaseModule):
 		Config = WebConfig()
 		Config.select_lib(WebLib.requests)
 		Config.set_retries_count(self.source_operator.settings.network.retries)
+		Config.set_delay(self.source_operator.settings.network.delay)
 		Config.headers.generate_user_agent(("desktop",))
 		Config.headers.automatically_accept_client_hints(True)
 		Config.enable_proxy_protocol_switching(True)
