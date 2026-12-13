@@ -183,7 +183,7 @@ class ExManga(BaseModule):
 		if not response.ok or not response.json:
 			self.portals.request_error(response, "Authorization failed.")
 
-		self.portals.printer.debug("Requested new token. Expires in 7 days.")
+		self.portals.printer.debug("Requested new token. Expires in 7 days.", origin = "exmanga")
 
 		return response.json["data"]
 
@@ -205,7 +205,7 @@ class ExManga(BaseModule):
 				"autolike": False,
 				"bookmark": "0",
 				"builtin": False,
-				"domain": f"https://{self.source_operator.manifest.domain}",
+				"domain": f"https://{self.source_operator.domain}",
 				"mirror": f"https://{self.domain}",
 				"noread": False,
 				"noview": True,

@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-	from melon.core.base.parser.components.manifest import ParserManifest
 	from melon.core.system_objects.printer import Portals, SystemObjects
 
 	from .. import SourceOperator as SourceOperator
@@ -25,12 +24,6 @@ class BaseModule:
 		"""Execute after instance initialization."""
 
 		pass
-
-	@property
-	def manifest(self) -> "ParserManifest":
-		"""Parser manifest."""
-
-		return self.__source_operator.manifest
 
 	@property
 	def portals(self) -> "Portals":

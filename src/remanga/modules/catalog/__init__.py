@@ -39,7 +39,7 @@ class Catalog:
 		}
 
 		result = self.fetcher.get(
-			url = f"https://{self.source_operator.manifest.domain}/api/v2/search/",
+			url = f"https://{self.source_operator.domain}/api/v2/search/",
 			params = params,
 			model = SearchRootModel,
 			error_message = "Unable to perform search request.",

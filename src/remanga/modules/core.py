@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 	from melon.core.base.formats.base_format.chapter import BaseChapter
 	from melon.core.base.formats.base_format.controller import BaseTitleController
 	from melon.core.base.formats.base_format.data import BaseTitleData
-	from melon.core.base.parser import BaseParser, ParserManifest, ParserSettings
+	from melon.core.base.parser import BaseParser, ParserSettings
 	from melon.core.html.elements import Paragraph
 	from melon.core.system_objects.printer import Portals
 
@@ -76,7 +76,7 @@ class ParserCore:
 					"ordering": "-index",
 					"page": branch_page,
 				}
-				response = self._parser.requestor.get(f"https://{self._parser.manifest.domain}/api/v2/titles/chapters/", params = params)
+				response = self._parser.requestor.get(f"https://{self._parser.source_operator.domain}/api/v2/titles/chapters/", params = params)
 				branch_page += 1
 
 				if not response.ok or not response.json:
@@ -88,10 +88,11 @@ class ParserCore:
 				for chapter_data in data:
 					translators: list[str] = [sub["name"] for sub in chapter_data["publishers"]]
 					name: str | None = chapter_data["name"] if chapter_data["name"] != "null" else None
+					number: float | int = float(chapter_data["chapter"]) if "." in chapter_data["chapter"] else int(chapter_data["chapter"])
 
 					buffer = self._chapter_type(self.parser, chapter_data["id"])
 					buffer.set_volume(chapter_data["tome"])
-					buffer.set_number(chapter_data["chapter"])
+					buffer.set_number(number)
 					buffer.set_name(name)
 					buffer.set_is_paid(chapter_data["is_paid"])
 					buffer.set_workers(translators)
@@ -117,12 +118,12 @@ class ParserCore:
 
 		if self.settings.custom.only_best_cover:
 			best_cover_uri = covers_data["high"]
-			cover = ImageData(f"https://{self.manifest.domain}{best_cover_uri}", ImageType.Cover)
+			cover = ImageData(f"https://{self.source_operator.domain}{best_cover_uri}", ImageType.Cover)
 			covers.append(cover)
 
 		else:
 			for cover_uri in reversed(covers_data.values()):
-				cover = ImageData(f"https://{self.manifest.domain}{cover_uri}", ImageType.Cover)
+				cover = ImageData(f"https://{self.source_operator.domain}{cover_uri}", ImageType.Cover)
 				covers.append(cover)
 
 		for cover in covers:
@@ -169,7 +170,7 @@ class ParserCore:
 		"""Get title persons data."""
 
 		persons: list[Person] = []
-		response = self.requestor.get(f"https://{self.manifest.domain}/api/v2/titles/{self.data.id}/characters/")
+		response = self.requestor.get(f"https://{self.source_operator.domain}/api/v2/titles/{self.data.id}/characters/")
 
 		if not response.ok or response.json is None:
 			self.portals.request_error(response, "Unable request persons data.")
@@ -179,8 +180,8 @@ class ParserCore:
 			buffer.add_another_name(person_data["alt_name"])
 
 			if person_data["cover"]:
-				buffer.add_image(ImageData(f"https://{self.manifest.domain}/media/" + person_data["cover"]["high"], ImageType.Person))
-				buffer.add_image(ImageData(f"https://{self.manifest.domain}/media/" + person_data["cover"]["mid"], ImageType.Person))
+				buffer.add_image(ImageData(f"https://{self.source_operator.domain}/media/" + person_data["cover"]["high"], ImageType.Person))
+				buffer.add_image(ImageData(f"https://{self.source_operator.domain}/media/" + person_data["cover"]["mid"], ImageType.Person))
 
 			description: str | None = person_data["description"]
 
@@ -229,7 +230,7 @@ class ParserCore:
 			WebResponse: Response.
 		"""
 
-		response = self.requestor.get(f"https://{self.manifest.domain}/api/v2/titles/{self.data.slug}/")
+		response = self.requestor.get(f"https://{self.source_operator.domain}/api/v2/titles/{self.data.slug}/")
 
 		if response.ok or not try_update_slug:
 			return response
@@ -290,12 +291,6 @@ class ParserCore:
 		"""HTML elements parser."""
 
 		return self._html_parser
-
-	@property
-	def manifest(self) -> "ParserManifest":
-		"""Parser manifest."""
-
-		return self._parser.manifest
 
 	@property
 	def parser(self) -> "BaseParser[SourceOperator, CustomSettingsModel, BaseTitleController]":

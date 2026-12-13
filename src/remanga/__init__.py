@@ -97,7 +97,7 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 		MAX_CATALOG_PAGE = 999
 
 		while not IsCollected:
-			Response = self.requestor.get(f"https://{self.manifest.domain}/api/v2/search/catalog/?count=30&ordering=-score&page={Page}&{filters}")
+			Response = self.requestor.get(f"https://{self.domain}/api/v2/search/catalog/?count=30&ordering=-score&page={Page}&{filters}")
 
 			if Response.status_code == 200 and Response.json:
 				PageContent = Response.json["results"]
@@ -157,7 +157,7 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 		TargetDateString: str = TargetDate.strftime("%Y-%m-%d")
 
 		while not IsCollected:
-			Response = self.requestor.get(f"https://{self.manifest.domain}/api/v2/search/catalog/?count=30&last_chapter_uploaded_gte={TargetDateString}&last_chapter_uploaded_lte={NowString}&ordering=-score&page={Page}")
+			Response = self.requestor.get(f"https://{self.domain}/api/v2/search/catalog/?count=30&last_chapter_uploaded_gte={TargetDateString}&last_chapter_uploaded_lte={NowString}&ordering=-score&page={Page}")
 
 			if Response.status_code == 200 and Response.json:
 				PageContent = Response.json["results"]
@@ -185,6 +185,12 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 		"""
 
 		return CustomSettingsModel
+
+	@override
+	def _export_domain(self) -> str:
+		"""Export source domain."""
+
+		return "remanga.org"
 
 	@override
 	def _get_content_type_by_slug(self, slug: str) -> ContentType:
@@ -226,7 +232,7 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 			self.portals.printer.warning(f"Hidden {query} available only after authorization.")
 
 		response: AttributesResponseModel = self.fetcher.get(
-			url = f"https://{self.manifest.domain}/api/forms/titles/",
+			url = f"https://{self.domain}/api/forms/titles/",
 			params = {"get": query},
 			model = AttributesResponseModel,
 			error_message = f"Unable to request {query}.",
@@ -257,7 +263,7 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 			bool | None: Title existing status or `None` if unable check.
 		"""
 
-		response = self.requestor.get(f"https://{self.manifest.domain}/api/v2/titles/{slug}/")
+		response = self.requestor.get(f"https://{self.domain}/api/v2/titles/{slug}/")
 
 		if response.ok:
 			return True

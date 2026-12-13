@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 For visual categorization of changes emojis are used in accordance with [gitmoji](https://gitmoji.dev).
 
-## [2.10.0]
+## [2.10.0] - 2026-12-13
 
 ### ✨ Added
 - Amending signals.
@@ -15,9 +15,11 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 
 ### 🎨 Changed
 - Again using search in catalog to update slugs.
+- Numbering with `float | int` instead `str`.
 
 ### 🔥 Removed
 - Bookmarks module (can be a reason of account ban).
+- Manifest.
 
 ### 🐛 Fixed
 - ExManga module subdirectory creation.

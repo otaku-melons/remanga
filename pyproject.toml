@@ -12,7 +12,7 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
-	"melon>=1.0.0rc8",
+	"melon>=1.0.0rc9",
 ]
 
 [project.entry-points."melon.parsers"]

@@ -83,7 +83,7 @@ class Parser(BaseMangaParser["SourceOperator", "CustomSettingsModel"]):
 		"""
 
 		slides: list[ImageData] = []
-		response = self.requestor.get(f"https://{self.manifest.domain}/api/v2/titles/chapters/{chapter.id}/")
+		response = self.requestor.get(f"https://{self.source_operator.domain}/api/v2/titles/chapters/{chapter.id}/")
 
 		if not response.ok or not response.json:
 			self.portals.request_error(response, "Unable to request chapter content.")
